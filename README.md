@@ -31,16 +31,20 @@ Py/
 
 ## Learning Files
 
+Python fundamentals covering core language concepts used throughout the projects:
+
 | File | Main concepts |
 | --- | --- |
 | `classMethods.py` | Class, instance, and static methods; class and instance attributes; attribute shadowing; `property`. |
 | `composition.py` | Composition: a `Document` contains a `Metadata` object (a has-a relationship). |
+| `comprehensions.py` | List, dict, set, and generator comprehensions; conditional comprehensions; nested iteration. |
 | `decorators.py` | Functions that wrap other functions; `functools.wraps` preserves the wrapped function's metadata. |
 | `duckTyping.py` | Code depends on an object's behavior (`process()`), not its inheritance or declared type. |
 | `encapsulation.py` | Controlled access to state, validation, and name mangling. Its examples are currently commented out. |
 | `excptionsTypeHs.py` | Exception handling examples and type hints. The filename is spelled exactly this way on disk. |
 | `generators.py` | `yield`, lazy iteration, exhausted generators, and processing data in batches. |
 | `Inheritance.py` | Base and child classes, overriding methods, and `super()` to initialize the base class. |
+| `lambda.py` | Anonymous functions; `map()`, `filter()`, `sorted()` with lambdas; return tuples. |
 | `property.py` | Getter/setter validation and exposing controlled state with attribute-style access. |
 | `Pydantic.py` | Runtime data validation, field constraints, nested models, and serialization. |
 | `main.py` | Exploratory FastAPI routes and request/response examples; this is not the maintained document API. |
