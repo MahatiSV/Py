@@ -1,0 +1,20 @@
+# Dependencies for the API and its local tests.
+[project]
+name = "week-01-text-analyzer"
+version = "0.1.0"
+description = "A small FastAPI project for exploring text preprocessing"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.30,<1",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.27,<1",
+    "pytest>=8,<10",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

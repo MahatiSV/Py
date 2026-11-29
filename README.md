@@ -1,45 +1,33 @@
 # Python Learning Projects
 
-This repository contains standalone Python concept examples and a separate document API project. The scripts at this level are learning exercises; the API has its own dependencies, tests, and README.
+This repository contains Python learning exercises and focused API projects. All standalone projects include their own dependencies, tests, and documentation.
 
 ## Structure
 
 ```text
 Py/
-├── classMethods.py
-├── composition.py
-├── decorators.py
-├── duckTyping.py
-├── encapsulation.py
-├── excptionsTypeHs.py
-├── generators.py
-├── Inheritance.py
-├── main.py
-├── property.py
-├── Pydantic.py
-├── genai-learning/
-│   ├── week-01-text-analyzer/
-│   └── week-02-attention-visualizer/
-└── document-management-api/
+├── Python fundamentals (classMethods.py, decorators.py, etc.)
+│
+├── genai-learning/              # GenAI learning projects aligned with syllabus
+│   ├── week-01-text-analyzer/   # FastAPI text preprocessing demo
+│   └── week-02-attention-visualizer/  # Interactive Transformer attention demo
+│
+└── document-management-api/     # FastAPI + CRUD foundation project
     ├── app/
     ├── tests/
     ├── main.py
     ├── pyproject.toml
-    ├── uv.lock
     └── README.md
 ```
 
-`document-management-api/README.md` documents how to install, run, and test that API.
+## Projects
 
-## GenAI Learning Projects
+**GenAI Learning** projects demonstrate concepts from the GenAI curriculum:
+- [**Week 1: Text Analyzer**](genai-learning/week-01-text-analyzer/) — FastAPI, Pydantic validation, text preprocessing, Bag of Words
+- [**Week 2: Attention Visualizer**](genai-learning/week-02-attention-visualizer/) — Positional encoding, Q/K/V projections, scaled dot-product attention, multi-head mechanics
 
-Standalone projects for the GenAI learning plan live in [`genai-learning/`](genai-learning/).
-Each project has its own dependencies, tests, and setup instructions:
-
-| Week | Project | Main concepts |
-| --- | --- | --- |
-| 1 | [`week-01-text-analyzer/`](genai-learning/week-01-text-analyzer/) | FastAPI, Pydantic, text preprocessing, and Bag of Words |
-| 2 | [`week-02-attention-visualizer/`](genai-learning/week-02-attention-visualizer/) | Positional encoding, Q/K/V, scaled dot-product self-attention, and multiple heads |
+**Foundation Projects:**
+- [**Document Management API**](document-management-api/) — Demonstrates FastAPI, Pydantic, local CRUD, testing patterns. See its README for setup.
 
 ## Learning Files
 
