@@ -17,6 +17,9 @@ Py/
 ├── main.py
 ├── property.py
 ├── Pydantic.py
+├── genai-learning/
+│   ├── week-01-text-analyzer/
+│   └── week-02-attention-visualizer/
 └── document-management-api/
     ├── app/
     ├── tests/
@@ -27,6 +30,16 @@ Py/
 ```
 
 `document-management-api/README.md` documents how to install, run, and test that API.
+
+## GenAI Learning Projects
+
+Standalone projects for the GenAI learning plan live in [`genai-learning/`](genai-learning/).
+Each project has its own dependencies, tests, and setup instructions:
+
+| Week | Project | Main concepts |
+| --- | --- | --- |
+| 1 | [`week-01-text-analyzer/`](genai-learning/week-01-text-analyzer/) | FastAPI, Pydantic, text preprocessing, and Bag of Words |
+| 2 | [`week-02-attention-visualizer/`](genai-learning/week-02-attention-visualizer/) | Positional encoding, Q/K/V, scaled dot-product self-attention, and multiple heads |
 
 ## Learning Files
 
