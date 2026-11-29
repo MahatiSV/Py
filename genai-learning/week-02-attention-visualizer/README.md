@@ -1,13 +1,12 @@
 # Week 2: Transformer Attention Visualizer
 
-A small, interactive teaching project for **Week 2: Foundations of Generative
-AI (Days 8–14)**. Paste a short sentence and inspect how token positions,
-queries, keys, values, scaled dot-product attention, and two attention heads fit together.
+An interactive learning project for **Week 2: Foundations of Generative AI (Days 8–14)**. 
+Paste a sentence and inspect how DistilBERT tokenizes, embeds, and applies multi-head attention
+across its six Transformer layers.
 
 ## Get started
 
-You need Python 3.10+ and [uv](https://docs.astral.sh/uv/). From this folder,
-run:
+You need Python 3.10+ and [uv](https://docs.astral.sh/uv/). From this folder, run:
 
 ```powershell
 uv sync
@@ -20,73 +19,124 @@ Open `http://127.0.0.1:8000` in your browser. To run the tests:
 uv run pytest
 ```
 
-The app and its calculations run on this computer. It calls no external
-service and uses no API key, paid model, Hugging Face download, or GPU. The
-first `uv sync` needs an internet connection to download the free Python
-dependencies; using the app after that does not.
+The app runs locally—no external API calls, keys, or GPU required. The first `uv sync` 
+downloads free dependencies; afterwards, no internet needed. DistilBERT weights (91M) are 
+cached after the first embedding or attention request.
+
+## Endpoints and modes
+
+### `/api/attention` — Toy demonstration
+
+A fixed, non-learned attention implementation using synthetic features and sinusoidal 
+positional encoding. Shows the mechanics of scaled dot-product attention with two distinct 
+heads. Useful for understanding the math before looking at real weights.
+
+### `/api/embeddings` — Token embedding pipeline
+
+Takes your input text and routes it through DistilBERT's actual embedding layers:
+
+1. **Tokenization**: Text → token IDs (using the DistilBERT tokenizer).
+2. **Token embeddings**: Each token ID → 768-dimensional learned embedding.
+3. **Position embeddings**: Each position (0, 1, 2, ...) → 768-dimensional embedding.
+4. **Combined**: Token + position embeddings added together.
+5. **Normalized**: Layer normalization applied before the first Transformer layer.
+
+Each stage is inspectable: view the L2 norm and first 8 dimensions of each vector.
+
+### `/api/real-attention` — Actual DistilBERT attention
+
+Extracts and calculates attention from one selected layer and head:
+
+- **Layer index**: 0 to 5 (DistilBERT has 6 Transformer layers).
+- **Head index**: 0 to 11 (each layer has 12 attention heads).
+
+For the selected head:
+
+1. **Query, Key, Value extraction**: Takes layer's learned linear projections of hidden states.
+2. **Scaled dot-product attention**:
+   - Raw scores: Q × K<sup>T</sup>
+   - Scaled scores: scores / √(head_dim)
+   - Attention weights: softmax(scaled scores)
+3. **Context vectors**: weights × V for each query position.
+4. **Multi-head output**: Concatenates all 12 heads' outputs and applies the learned output projection.
+5. **Verification**: Compares manual calculation against the model's reference output (should match exactly).
 
 ## What to try
 
-1. Start with **“The model reads each word in context”**.
-2. Compare the two attention heatmaps. Each row is the token asking a
-question; each column is a token it can attend to. Brighter cells have larger attention weights. Every row sums to 1.
-3. Expand **Position encodings** and **Q, K, V and context vectors** to inspect the numbers behind the visual.
-4. Try repeated words, a different word order, punctuation, and your own
-   short sentence. The demo accepts at most 16 tokens.
+1. **Embeddings**: Enter a short sentence and inspect how real token embeddings differ from random vectors. Notice L2 norms and position encoding patterns.
+2. **Real attention, layer 0, head 0**: Compare raw scores vs. scaled scores vs. attention weights. Notice which token pairs get high attention.
+3. **Switch heads**: Try layer 0, heads 1–11 to see how different heads specialize (some attend to punctuation, others to syntax, etc.).
+4. **Longer text**: Input a sentence with 20+ tokens. Observe how attention compresses information across positions.
+5. **Compare modes**: Use the toy attention first to verify you understand softmax and row-wise normalization; then inspect real attention to see learned behavior.
 
-## What the project actually calculates
+## Limitations
 
-For each token, the demo makes a deterministic four-number **toy feature
-vector** from its spelling and adds a four-number sinusoidal positional
-encoding. It applies fixed rotations and scales to create Q, K, and V for
-two distinct heads, then calculates:
+- **Tokenization**: DistilBERT's WordPiece tokenizer may split words into subword pieces. Single-word tokens will show real embedding behavior; multi-token words will show how the model represents fragmented input.
+- **Sequence length**: Maximum 64 tokens. DistilBERT in production handles 512 tokens, but 64 is enough to see attention patterns.
+- **Static visualization**: Each head's weights are shown as a 2D heatmap. In full inference, all 12 heads' outputs are concatenated and projected; this visualizer shows them independently.
+- **Device**: The model runs on CPU by default or GPU if available (`torch.cuda.is_available()`).
 
-```text
-scores = Q × Kᵀ / √4
-weights = softmax(scores, row-wise)
-context = weights × V
-```
+## Week 2 learning coverage
 
-This makes the attention data flow and row-wise softmax inspectable. The
-feature vectors and projections are **not learned**; this is not a pretrained
-Transformer and the weights do not measure real meaning, relevance, or
-resume/JD fit. Real models learn embeddings and projection matrices from data.
-The demo shows each head separately; a full Transformer also concatenates
-head outputs, applies an output projection, residual connections,
-normalization, and feed-forward layers.
-
-## Week 2 learning map
-
-| Syllabus topic | Where it appears |
+| Topic | Implementation |
 | --- | --- |
-| RNNs, LSTMs, and GRUs | README comparison: sequential processing vs. attention. No recurrent model is trained here. |
-| Seq2Seq and encoder-decoder | README explains how encoder and decoder attention fit translation/generation. |
-| Autoencoders and latent space | README explains the encoder's compressed representation; not implemented in this attention demo. |
-| Transformer architecture | UI flow and this README explain token, position, attention, and later Transformer blocks. |
-| Self-attention and multi-head attention | Two interactive attention heatmaps and their Q/K/V/context vectors. |
-| Positional encoding | Sinusoidal position values are added to each toy token feature vector and displayed. |
-| Deepfakes and responsible AI | README discussion: synthetic media, consent, provenance, bias, and human review. No media is generated. |
+| **RNNs, LSTMs, GRUs** | Toy attention endpoint demonstrates why Transformers replaced recurrence: parallelizable, no hidden state decay. |
+| **Seq2Seq, encoder-decoder** | Real attention endpoint shows the encoder-side attention. Decoder would apply causal masking (future tokens masked). |
+| **Autoencoders, latent space** | Embedding endpoint shows how token embeddings (768-dim vectors) form a compressed representation for the Transformer. |
+| **Transformer architecture** | Six layers, twelve heads per layer, full encoder attention. No cross-attention (this is encoder-only). |
+| **Self-attention, multi-head** | Real attention endpoint lets you inspect individual heads across all six layers. |
+| **Positional encoding** | Embedding endpoint shows real DistilBERT position embeddings (not sinusoidal, but learned). |
 
-## Technical Background
+## How it works
 
-**RNNs and sequence processing:** RNNs carry hidden state through sequences but process one step at a time, which can lose long-term dependencies. LSTMs and GRUs use gates to mitigate this. Transformers replace recurrence with parallelizable attention.
+**Tokenization and embedding pipeline** (`embeddings.py`):
+1. Tokenize input using DistilBERT's WordPiece tokenizer (adds [CLS] at start, [SEP] at end).
+2. Look up token embeddings (learned, 768-dim).
+3. Add position embeddings (also learned, one per position).
+4. Apply layer normalization.
+5. Output becomes input to the first Transformer layer.
 
-**Seq2Seq and encoder-decoder:** Sequence-to-sequence models separate encoding and decoding. Early designs used a single context vector; attention lets decoders access all encoder positions.
+**Real multi-head attention** (`real_attention.py`):
+1. Take hidden states from a specified layer's input.
+2. Apply three learned linear projections (Q, K, V) to split into 12 heads.
+3. For one selected head:
+   - Compute raw scores (Q × K<sup>T</sup>)
+   - Scale by √(head_dim)
+   - Mask padding tokens
+   - Apply softmax to get attention weights
+   - Multiply weights by value vectors
+4. Concatenate outputs from all 12 heads and apply output projection.
+5. Compare against the model's reference output for verification.
 
-**Self-attention in Transformers:** Attention relates all positions simultaneously without recurrence. Position information is added separately via positional encoding because attention alone does not encode sequence order.
-
-**Multi-head attention:** Separate projections (learned in real models, fixed here for visualization) let each head attend to different relationships. Outputs are concatenated before the next layer.
+**Toy attention** (`attention.py`):
+1. Create a fixed 4-dimensional feature vector from each token's spelling.
+2. Add sinusoidal position encoding.
+3. Apply fixed (non-learned) linear projections for two distinct heads.
+4. Calculate scaled dot-product attention and softmax.
+5. No actual learned behavior, but shows the math clearly.
 
 ## Project files
 
 ```text
-main.py                  # FastAPI app and local routes
-schemas.py               # Validated request and response models
-attention.py             # Toy features, positional encoding, and attention math
-static/index.html        # Browser interface
-static/styles.css        # Local styling
-static/app.js            # Heatmaps and interactive requests
-tests/test_attention.py  # Math and input-limit tests
-tests/test_api.py        # API and static-page tests
-pyproject.toml           # Runtime and test dependencies
+main.py                  # FastAPI routes for three endpoints
+schemas.py               # Pydantic models for requests and responses
+attention.py             # Toy attention math (deterministic, non-learned)
+embeddings.py            # Token and position embedding extraction
+real_attention.py        # DistilBERT attention inspection (layer/head selection)
+model_loader.py          # Load and cache pretrained DistilBERT
+static/index.html        # Three-panel UI (toy, embeddings, real attention)
+static/styles.css        # Layout and heatmap styling
+static/app.js            # API calls and interactive heatmap rendering
+tests/test_attention.py  # Toy attention math and softmax invariants
+tests/test_api.py        # Endpoint validation and model loading
+pyproject.toml           # Dependencies (fastapi, transformers, torch, pytest)
 ```
+
+## Implementation notes
+
+- **Model caching**: `model_loader.py` uses `@lru_cache` to load DistilBERT only once; subsequent requests reuse the same weights.
+- **Device selection**: Automatically uses GPU if available, falls back to CPU.
+- **Eager attention**: DistilBERT is loaded with `attn_implementation="eager"` to use standard PyTorch attention (not Flash Attention), making the computation transparent.
+- **Verification step**: `real_attention.py` calls the model with `output_attentions=True` and compares manually calculated weights to the reference—catches implementation errors.
+- **Heatmap rendering**: `app.js` renders attention weights as color-mapped matrices in the browser, with row labels (query tokens) and column labels (key tokens).
+
