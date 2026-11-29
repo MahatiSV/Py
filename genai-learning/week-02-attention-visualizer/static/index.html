@@ -1,65 +1,190 @@
+
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Explore toy Transformer attention locally.">
+    <meta
+      name="description"
+      content="Explore toy and pretrained Transformer attention."
+    >
     <title>Transformer Attention Visualizer</title>
     <link rel="stylesheet" href="/static/styles.css">
     <script src="/static/app.js" defer></script>
   </head>
+
   <body>
     <main class="page">
       <header class="hero">
         <p class="eyebrow">GENAI LEARNING · WEEK 02</p>
         <h1>Transformer Attention Visualizer</h1>
         <p class="intro">
-          Follow tokens through positional encoding, Q/K/V, and two attention
-          heads. This is a tiny, local teaching simulation—not a trained model.
+          Explore how Transformers represent tokens, calculate attention,
+          and build contextual representations.
         </p>
       </header>
 
-      <section class="panel input-panel" aria-labelledby="input-title">
+      <section class="panel input-panel">
+        <p class="eyebrow">VISUALIZATION MODE</p>
+        <div class="mode-selector">
+          <label class="mode-option">
+            <input
+              type="radio"
+              name="mode"
+              value="toy"
+              checked
+            >
+            <span>
+              <strong>Toy attention</strong>
+              <small>Learn the mathematics</small>
+            </span>
+          </label>
+
+          <label class="mode-option">
+            <input
+              type="radio"
+              name="mode"
+              value="real"
+            >
+            <span>
+              <strong>Real DistilBERT</strong>
+              <small>Inspect learned representations</small>
+            </span>
+          </label>
+        </div>
+
         <div class="section-heading">
           <div>
             <p class="eyebrow">YOUR INPUT</p>
-            <h2 id="input-title">Give the tokens some context</h2>
+            <h2>Give the tokens some context</h2>
           </div>
           <span id="token-count" class="count">0 / 16 tokens</span>
         </div>
-        <label class="sr-only" for="text-input">Text to visualize</label>
-        <textarea id="text-input" maxlength="300" rows="3">The model reads each word in context</textarea>
-        <div class="input-actions">
-          <p>Short words or sentences work best. Maximum 16 tokens.</p>
-          <button id="visualize-button" type="button">Visualize attention</button>
+
+        <label class="sr-only" for="text-input">
+          Text to visualize
+        </label>
+
+        <textarea
+          id="text-input"
+          maxlength="300"
+          rows="3"
+        >The model reads each word in context</textarea>
+
+        <div id="real-controls" class="real-controls" hidden>
+          <label>
+            Transformer layer
+            <select id="layer-select"></select>
+          </label>
+
+          <label>
+            Attention head
+            <select id="head-select"></select>
+          </label>
         </div>
+
+        <div class="input-actions">
+          <p id="input-hint">
+            Toy mode supports a maximum of 16 tokens.
+          </p>
+          <button id="visualize-button" type="button">
+            Visualize attention
+          </button>
+        </div>
+
         <p id="error-message" class="error" role="alert" hidden></p>
       </section>
 
-      <section id="results" class="results" aria-live="polite" hidden>
-        <div class="panel flow-panel">
-          <p class="eyebrow">THE DATA FLOW</p>
-          <ol class="flow">
-            <li><span>01</span> Tokens</li>
-            <li><span>02</span> + positions</li>
-            <li><span>03</span> Q · K · V</li>
-            <li><span>04</span> Attention</li>
-            <li><span>05</span> Context</li>
-          </ol>
-          <p class="formula"><code>softmax(QKᵀ / √dₖ) V</code></p>
-        </div>
+      <section id="results" class="results" hidden>
+        <div id="model-summary" class="panel"></div>
 
-        <div id="heads" class="heads"></div>
+        <section id="toy-results">
+          <div class="panel flow-panel">
+            <p class="eyebrow">THE DATA FLOW</p>
+            <ol class="flow">
+              <li><span>01</span> Tokens</li>
+              <li><span>02</span> + positions</li>
+              <li><span>03</span> Q · K · V</li>
+              <li><span>04</span> Attention</li>
+              <li><span>05</span> Context</li>
+            </ol>
+            <p class="formula">
+              <code>softmax(QKᵀ / √dₖ) V</code>
+            </p>
+          </div>
 
-        <div class="panel details-panel">
-          <p class="eyebrow">LOOK INSIDE</p>
-          <h2>Numbers behind the heatmap</h2>
-          <details>
-            <summary>Position encodings</summary>
-            <div id="position-table" class="table-scroll"></div>
-          </details>
-          <div id="head-details"></div>
-        </div>
+          <div id="heads" class="heads"></div>
+
+          <div class="panel details-panel">
+            <p class="eyebrow">LOOK INSIDE</p>
+            <h2>Numbers behind the heatmap</h2>
+
+            <details>
+              <summary>Position encodings</summary>
+              <div id="position-table" class="table-scroll"></div>
+            </details>
+
+            <div id="head-details"></div>
+          </div>
+        </section>
+
+        <section id="real-results" hidden>
+          <div class="panel flow-panel">
+            <p class="eyebrow">REAL MODEL DATA FLOW</p>
+            <ol class="flow">
+              <li><span>01</span> Tokens</li>
+              <li><span>02</span> Embeddings</li>
+              <li><span>03</span> Q · K · V</li>
+              <li><span>04</span> Attention</li>
+              <li><span>05</span> Context</li>
+            </ol>
+            <p class="formula">
+              <code>softmax(QKᵀ / √64) V</code>
+            </p>
+          </div>
+
+          <div class="panel details-panel">
+            <p class="eyebrow">TOKENIZATION</p>
+            <h2>Input tokens</h2>
+            <div id="real-tokens" class="token-list"></div>
+          </div>
+
+          <div class="panel details-panel">
+            <p class="eyebrow">EMBEDDING PIPELINE</p>
+            <h2>How tokens become vectors</h2>
+            <div id="embedding-details"></div>
+          </div>
+
+          <div class="panel details-panel">
+            <p class="eyebrow">ATTENTION MECHANISM</p>
+            <h2>Learned Query, Key and Value</h2>
+            <div id="qkv-details"></div>
+          </div>
+
+          <div class="panel details-panel">
+            <p class="eyebrow">ATTENTION CALCULATION</p>
+            <h2>From scores to attention weights</h2>
+            <div id="score-details"></div>
+            <div id="real-heatmap"></div>
+<div
+  id="real-attention-details"
+  class="attention-details"
+  aria-live="polite"
+></div>
+          </div>
+
+          <div class="panel details-panel">
+            <p class="eyebrow">ATTENTION OUTPUT</p>
+            <h2>Contextual representations</h2>
+            <div id="context-details"></div>
+          </div>
+
+          <div class="panel details-panel">
+            <p class="eyebrow">MULTI-HEAD OUTPUT</p>
+            <h2>Combined attention output</h2>
+            <div id="output-details"></div>
+          </div>
+        </section>
       </section>
 
       <section class="learning-grid" aria-label="Week 2 concepts">
@@ -67,33 +192,35 @@
           <p class="eyebrow">WHY TRANSFORMERS?</p>
           <h2>Sequence models</h2>
           <p>
-            RNNs process one step at a time; LSTMs and GRUs add gates to retain
-            useful state. Transformers let positions attend to one another in
-            parallel, while positional encoding supplies order information.
+            RNNs process one step at a time. LSTMs and GRUs use
+            gates to retain useful state. Transformers use attention
+            to relate sequence positions in parallel.
           </p>
         </article>
+
         <article class="panel learning-card">
           <p class="eyebrow">ENCODER ↔ DECODER</p>
           <h2>Two different ideas</h2>
           <p>
-            Seq2Seq models encode an input and decode an output; attention can
-            let a decoder consult encoder positions. Autoencoders instead
-            compress data into a latent space and reconstruct it.
+            Seq2Seq models encode inputs and decode outputs.
+            Autoencoders instead learn compressed representations
+            and reconstruct data.
           </p>
         </article>
+
         <article class="panel learning-card">
           <p class="eyebrow">RESPONSIBLE AI</p>
           <h2>Output is not evidence</h2>
           <p>
-            Deepfakes can mislead and violate consent. Consider bias, privacy,
-            disclosure, provenance, and human review. This visualizer creates
-            no media and its toy weights are not semantic judgments.
+            Consider bias, privacy, consent, provenance,
+            disclosure and human review when working with
+            generative AI.
           </p>
         </article>
       </section>
 
       <footer>
-        Local demo · No API key, model download, or external request
+        Local demo · Toy calculations and pretrained DistilBERT
       </footer>
     </main>
   </body>
