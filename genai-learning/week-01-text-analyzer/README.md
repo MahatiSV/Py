@@ -86,23 +86,16 @@ The clean response is `{"cleaned_text": "hello world"}`.
 - Cleaning preserves non-punctuation symbols; it does not remove stopwords or
   perform stemming or lemmatization.
 
-## What I practiced
+## Implementation
 
-- **Python basics:** functions, strings, regular expressions, lists, and
-  `Counter` for word frequencies.
-- **FastAPI and Pydantic:** routes, request validation, response models, and
-  automatic API documentation, building on the document-management API.
-- **Text preprocessing:** lowercase normalization, punctuation handling,
-  whitespace normalization, and simple rule-based tokenization.
-- **Bag of Words:** word frequency counts demonstrate the basic idea of
-  representing text through word occurrences, without preserving word order.
-- **Testing:** pytest and FastAPI's test client check both valid and invalid
-  requests without starting a server.
+This project demonstrates:
 
-My broader NLP revision also covers NLTK and spaCy tokenization, stemming,
-lemmatization, stopword removal, named entity recognition (NER), and
-part-of-speech (POS) tagging. Those techniques are **not implemented** in
-this API; its processing uses Python's standard library.
+- **FastAPI and Pydantic:** request validation, response models, automatic OpenAPI documentation
+- **Text preprocessing:** tokenization (Unicode-aware), normalization, word/sentence counting
+- **Bag of Words:** representing text as word frequency counts
+- **Testing:** pytest fixtures, test client for HTTP requests, edge case validation
+
+The analysis uses Python's standard library (regex, collections.Counter). It does not use external NLP libraries (NLTK, spaCy).
 
 ## Project files
 

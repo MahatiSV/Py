@@ -67,42 +67,15 @@ normalization, and feed-forward layers.
 | Positional encoding | Sinusoidal position values are added to each toy token feature vector and displayed. |
 | Deepfakes and responsible AI | README discussion: synthetic media, consent, provenance, bias, and human review. No media is generated. |
 
-## Interview-ready explanation
+## Technical Background
 
-> “I built a local Transformer attention visualizer with FastAPI and a small
-> browser UI. For each token, I combine a deterministic toy feature vector
-> with sinusoidal positional encoding, calculate Q, K, and V, apply scaled
-> dot-product attention and row-wise softmax, and visualize the resulting
-> weights for two heads. The project is deliberately not a trained language
-> model: its fixed features and projections demonstrate the mechanics, not
-> semantic understanding. I tested both the attention math and the API,
-> including validation and the row-sum invariant.”
+**RNNs and sequence processing:** RNNs carry hidden state through sequences but process one step at a time, which can lose long-term dependencies. LSTMs and GRUs use gates to mitigate this. Transformers replace recurrence with parallelizable attention.
 
-Be explicit in interviews that this is a **learning visualization**, not
-production inference. A sensible next step is to compare it with attention
-from an openly licensed pretrained model, after learning model loading and
-licensing in Week 3.
+**Seq2Seq and encoder-decoder:** Sequence-to-sequence models separate encoding and decoding. Early designs used a single context vector; attention lets decoders access all encoder positions.
 
-## Important concepts to explain
+**Self-attention in Transformers:** Attention relates all positions simultaneously without recurrence. Position information is added separately via positional encoding because attention alone does not encode sequence order.
 
-- **RNN family:** RNNs carry a hidden state through a sequence. LSTMs and GRUs
-  use gates to help retain useful information over longer sequences.
-- **Seq2Seq:** an encoder turns an input sequence into representations; a
-  decoder produces an output sequence. Older designs often relied on one
-  context vector; attention lets a decoder consult encoder positions.
-- **Transformer:** self-attention relates positions without processing them
-  one at a time like a recurrent layer. Position information is needed
-  because attention alone does not encode token order.
-- **Multi-head attention:** separate learned projections let heads form
-  different relationships. This project's fixed rotations and scales are
-  only a visualization aid.
-- **Autoencoder and latent space:** an encoder compresses input into a latent
-  representation and a decoder reconstructs it. This is a separate
-  encoder-decoder use of those terms, not the same thing as Transformer
-  encoder-decoder attention.
-- **Responsible AI and deepfakes:** generated media can mislead or violate
-  consent. Consider bias, disclosure, provenance, privacy, and human review;
-  don't treat model output as verified evidence.
+**Multi-head attention:** Separate projections (learned in real models, fixed here for visualization) let each head attend to different relationships. Outputs are concatenated before the next layer.
 
 ## Project files
 
