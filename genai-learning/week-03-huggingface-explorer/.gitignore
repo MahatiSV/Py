@@ -1,0 +1,23 @@
+﻿# Python environments and caches
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+
+# Environment configuration
+.env
+.env.*
+!.env.example
+
+# Downloaded models and generated artifacts
+models/
+artifacts/
+*.safetensors
+*.pt
+*.pth
+*.onnx
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
