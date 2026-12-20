@@ -10,7 +10,8 @@ Py/
 │
 ├── genai-learning/              # GenAI learning projects aligned with syllabus
 │   ├── week-01-text-analyzer/   # FastAPI text preprocessing demo
-│   └── week-02-attention-visualizer/  # Interactive Transformer attention demo
+│   ├── week-02-attention-visualizer/  # Interactive Transformer attention demo
+│   └── week-03-huggingface-explorer/ # Local pretrained-model inference API
 │
 └── document-management-api/     # FastAPI + CRUD foundation project
     ├── app/
@@ -25,6 +26,7 @@ Py/
 **GenAI Learning** projects demonstrate concepts from the GenAI curriculum:
 - [**Week 1: Text Analyzer**](genai-learning/week-01-text-analyzer/) — FastAPI, Pydantic validation, text preprocessing, Bag of Words
 - [**Week 2: Attention Visualizer**](genai-learning/week-02-attention-visualizer/) — Positional encoding, Q/K/V projections, scaled dot-product attention, multi-head mechanics
+- [**Week 3: Hugging Face Explorer**](genai-learning/week-03-huggingface-explorer/) — Local CPU inference using pretrained sentiment, emotion classification, and text-generation models; model downloads are normally required on first use.
 
 **Foundation Projects:**
 - [**Document Management API**](document-management-api/) — Demonstrates FastAPI, Pydantic, local CRUD, testing patterns. See its README for setup.
