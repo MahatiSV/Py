@@ -1,4 +1,3 @@
-
 import ssl
 from dataclasses import dataclass
 
@@ -33,18 +32,12 @@ async def create_openrouter_resources(
     """Create OpenRouter with explicitly managed TLS-configured clients."""
 
     if not settings.openrouter_api_key:
-        raise ValueError(
-            "OPENROUTER_API_KEY is required to initialize OpenRouter."
-        )
+        raise ValueError("OPENROUTER_API_KEY is required to initialize OpenRouter.")
 
     if not settings.openrouter_model:
-        raise ValueError(
-            "OPENROUTER_MODEL must not be empty."
-        )
+        raise ValueError("OPENROUTER_MODEL must not be empty.")
 
-    ssl_context = truststore.SSLContext(
-        ssl.PROTOCOL_TLS_CLIENT
-    )
+    ssl_context = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
 
     sync_client = httpx.Client(
         verify=ssl_context,
