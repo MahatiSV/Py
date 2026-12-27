@@ -1,4 +1,3 @@
-
 import os
 from dataclasses import dataclass
 
@@ -17,17 +16,10 @@ class Settings:
         supported_providers = {"deterministic", "openrouter"}
 
         if self.llm_provider not in supported_providers:
-            raise ValueError(
-                f"Unsupported LLM provider: {self.llm_provider}"
-            )
+            raise ValueError(f"Unsupported LLM provider: {self.llm_provider}")
 
-        if (
-            self.llm_provider == "openrouter"
-            and not self.openrouter_api_key
-        ):
-            raise ValueError(
-                "OPENROUTER_API_KEY is required when using OpenRouter."
-            )
+        if self.llm_provider == "openrouter" and not self.openrouter_api_key:
+            raise ValueError("OPENROUTER_API_KEY is required when using OpenRouter.")
 
 
 def get_settings() -> Settings:
@@ -37,7 +29,9 @@ def get_settings() -> Settings:
         llm_provider=os.getenv(
             "LLM_PROVIDER",
             "deterministic",
-        ).strip().lower(),
+        )
+        .strip()
+        .lower(),
         openrouter_api_key=os.getenv("OPENROUTER_API_KEY"),
         openrouter_model=os.getenv(
             "OPENROUTER_MODEL",

@@ -1,4 +1,3 @@
-
 import json
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -102,9 +101,7 @@ def create_llm_service(
 ) -> LLMService:
     """Build the LLM workflows around the selected model."""
 
-    structured_parser = PydanticOutputParser(
-        pydantic_object=StructuredAnswer
-    )
+    structured_parser = PydanticOutputParser(pydantic_object=StructuredAnswer)
 
     if provider == "openrouter":
         if model is None:
@@ -126,36 +123,25 @@ def create_llm_service(
                 ),
                 ("human", "{question}"),
             ]
-        ).partial(
-            format_instructions=structured_parser.get_format_instructions()
-        )
+        ).partial(format_instructions=structured_parser.get_format_instructions())
 
         structured_chain = (
-            structured_prompt
-            | model
-            | StrOutputParser()
-            | structured_parser
+            structured_prompt | model | StrOutputParser() | structured_parser
         )
 
         streaming_chain = prompt | model | StrOutputParser()
 
     else:
-        deterministic_model = RunnableLambda(
-            _generate_deterministic_answer
-        )
+        deterministic_model = RunnableLambda(_generate_deterministic_answer)
 
         text_chain = prompt | deterministic_model | StrOutputParser()
 
         structured_chain = (
-            prompt
-            | RunnableLambda(_generate_structured_response)
-            | structured_parser
+            prompt | RunnableLambda(_generate_structured_response) | structured_parser
         )
 
         streaming_chain = (
-            prompt
-            | RunnableGenerator(_stream_deterministic_answer)
-            | StrOutputParser()
+            prompt | RunnableGenerator(_stream_deterministic_answer) | StrOutputParser()
         )
 
         model_name = "deterministic-demo-model"

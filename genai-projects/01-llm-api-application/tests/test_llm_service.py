@@ -1,4 +1,3 @@
-
 import pytest
 
 from app.services.llm_service import create_llm_service
@@ -19,9 +18,7 @@ def test_generate_answer_returns_text(llm_service):
 
 
 def test_structured_answer_returns_valid_schema(llm_service):
-    result = llm_service.generate_structured_answer(
-        "Explain transformers"
-    )
+    result = llm_service.generate_structured_answer("Explain transformers")
 
     assert result.answer
     assert len(result.key_points) == 3
